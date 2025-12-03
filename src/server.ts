@@ -7,6 +7,7 @@ import { env } from './config/env';
 import { errorHandler } from './presentation/errors/error-handler';
 import { patientRoutes } from './presentation/routes/patient.routes';
 import { appointmentRoutes } from './presentation/routes/appointment.routes';
+import { scheduleRoutes } from './presentation/routes/schedule.routes';
 
 const fastify = Fastify({
   logger: true,
@@ -61,6 +62,7 @@ fastify.setErrorHandler(errorHandler);
 
 fastify.register(patientRoutes);
 fastify.register(appointmentRoutes);
+fastify.register(scheduleRoutes);
 
 fastify.get('/health', async () => {
   return { status: 'ok', timestamp: new Date().toISOString() };
