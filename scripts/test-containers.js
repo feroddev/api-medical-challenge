@@ -108,10 +108,19 @@ async function runTests() {
 
   // Test 2: Verificar se Docker Compose está instalado
   log('\n2. Checking Docker Compose installation...', colors.yellow);
-  const composeInstalled = checkCommand(
-    'docker-compose --version',
-    'Docker Compose is installed'
+  let composeInstalled = checkCommand(
+    'docker compose version',
+    'Docker Compose (v2) is installed'
   );
+  
+  // Fallback para docker-compose v1
+  if (!composeInstalled) {
+    composeInstalled = checkCommand(
+      'docker-compose --version',
+      'Docker Compose (v1) is installed'
+    );
+  }
+  
   if (!composeInstalled) {
     log('\n❌ Docker Compose is not installed or not accessible', colors.red);
     process.exit(1);
