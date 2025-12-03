@@ -22,18 +22,15 @@ export async function patientRoutes(fastify: FastifyInstance) {
             fullName: {
               type: 'string',
               description: 'Patient full name',
-              example: 'João Silva',
             },
             email: {
               type: 'string',
               format: 'email',
               description: 'Patient email address',
-              example: 'joao.silva@example.com',
             },
             phone: {
               type: 'string',
               description: 'Patient phone number',
-              example: '11987654321',
             },
           },
         },
