@@ -1,10 +1,8 @@
 import Fastify from 'fastify';
-import { PrismaClient } from '@prisma/client';
 import swagger from '@fastify/swagger';
 import swaggerUi from '@fastify/swagger-ui';
 import scalarApiReference from '@scalar/fastify-api-reference';
-
-const prisma = new PrismaClient();
+import { prisma } from './config/database';
 
 const fastify = Fastify({
   logger: true,
@@ -78,17 +76,19 @@ const start = async () => {
 };
 
 // Graceful shutdown
-process.on('SIGINT', async () => {
-  await fastify.close();
-  await prisma.$disconnect();
-  process.exit(0);
-});
+const shutdown = async () => {
+  try {
+    await fastify.close();
+    await prisma.$disconnect();
+    process.exit(0);
+  } catch (error) {
+    fastify.log.error(error);
+    process.exit(1);
+  }
+};
 
-process.on('SIGTERM', async () => {
-  await fastify.close();
-  await prisma.$disconnect();
-  process.exit(0);
-});
+process.on('SIGINT', shutdown);
+process.on('SIGTERM', shutdown);
 
 start();
 
