@@ -11,7 +11,7 @@ datasource db {
 }
 
 model Patient {
-  id        String   @id @default(uuid())
+  id        String   @id @default(uuidv4())
   fullName  String   @map("full_name")
   email     String   @unique
   phone     String
@@ -24,10 +24,10 @@ model Patient {
 }
 
 model Doctor {
-  id              String   @id @default(uuid())
+  id              String   @id @default(uuidv4())
   name            String
   specialty       String
-  consultationFee Decimal  @map("consultation_fee") @db.Decimal(10, 2)
+  consultationFee Decimal  @map("consultation_fee") @db.Decimal(8, 2)
   createdAt       DateTime @default(now()) @map("created_at")
   updatedAt       DateTime @updatedAt @map("updated_at")
 
@@ -38,7 +38,7 @@ model Doctor {
 }
 
 model Schedule {
-  id                  String   @id @default(uuid())
+  id                  String   @id @default(uuidv4())
   doctorId            String   @map("doctor_id")
   availableFromWeekDay Int    @map("available_from_week_day") // 0-6 (Domingo-Sábado)
   availableToWeekDay  Int      @map("available_to_week_day") // 0-6 (Domingo-Sábado)
@@ -53,7 +53,7 @@ model Schedule {
 }
 
 model Appointment {
-  id         String            @id @default(uuid())
+  id         String            @id @default(uuidv4())
   patientId  String            @map("patient_id")
   doctorId   String            @map("doctor_id")
   date       DateTime
