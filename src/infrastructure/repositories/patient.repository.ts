@@ -1,6 +1,6 @@
 import { PrismaClient } from '@prisma/client';
 import { Patient } from '../../domain/entities/patient.entity';
-import { CreatePatientInput } from '../../domain/use-cases/create-patient/create-patient.types';
+import { CreatePatientInput } from '../../domain/use-cases/create-patient/types/create-patient.types';
 
 export class PatientRepository {
   constructor(private prisma: PrismaClient) {}
@@ -42,5 +42,23 @@ export class PatientRepository {
       updatedAt: patient.updatedAt,
     });
   }
-}
 
+  async findById(id: string): Promise<Patient | null> {
+    const patient = await this.prisma.patient.findUnique({
+      where: { id },
+    });
+
+    if (!patient) {
+      return null;
+    }
+
+    return Patient.fromPrisma({
+      id: patient.id,
+      fullName: patient.fullName,
+      email: patient.email,
+      phone: patient.phone,
+      createdAt: patient.createdAt,
+      updatedAt: patient.updatedAt,
+    });
+  }
+}
