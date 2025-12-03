@@ -61,4 +61,55 @@ export class PatientRepository {
       updatedAt: patient.updatedAt,
     });
   }
+
+  async findByIdWithAppointments(id: string) {
+    const patient = await this.prisma.patient.findUnique({
+      where: { id },
+      include: {
+        appointments: {
+          include: {
+            doctor: {
+              select: {
+                id: true,
+                name: true,
+                specialty: true,
+              },
+            },
+          },
+          orderBy: {
+            date: 'asc',
+          },
+        },
+      },
+    });
+
+    if (!patient) {
+      return null;
+    }
+
+    return {
+      patient: Patient.fromPrisma({
+        id: patient.id,
+        fullName: patient.fullName,
+        email: patient.email,
+        phone: patient.phone,
+        createdAt: patient.createdAt,
+        updatedAt: patient.updatedAt,
+      }),
+      appointments: patient.appointments.map((appointment) => ({
+        id: appointment.id,
+        doctorId: appointment.doctorId,
+        date: appointment.date,
+        time: appointment.time,
+        status: appointment.status,
+        doctor: {
+          id: appointment.doctor.id,
+          name: appointment.doctor.name,
+          specialty: appointment.doctor.specialty,
+        },
+        createdAt: appointment.createdAt,
+        updatedAt: appointment.updatedAt,
+      })),
+    };
+  }
 }
