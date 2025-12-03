@@ -3,6 +3,7 @@ import swagger from '@fastify/swagger';
 import swaggerUi from '@fastify/swagger-ui';
 import scalarApiReference from '@scalar/fastify-api-reference';
 import { prisma } from './config/database';
+import { env } from './config/env';
 
 const fastify = Fastify({
   logger: true,
@@ -18,7 +19,7 @@ fastify.register(swagger, {
     },
     servers: [
       {
-        url: `http://localhost:${process.env.PORT || 3000}`,
+        url: `http://localhost:${env.PORT}`,
         description: 'Development server',
       },
     ],
@@ -42,7 +43,7 @@ fastify.register(swaggerUi, {
     deepLinking: false,
   },
   staticCSP: true,
-  transformStaticCSP: (header) => header,
+  transformStaticCSP: (header: string) => header,
 });
 
 // Scalar API Reference
@@ -60,14 +61,11 @@ fastify.get('/health', async () => {
 
 const start = async () => {
   try {
-    const port = Number(process.env.PORT) || 3000;
-    const host = process.env.HOST || '0.0.0.0';
-
-    await fastify.listen({ port, host });
-    console.log(`Server listening on http://${host}:${port}`);
-    console.log(`Swagger UI available at http://${host}:${port}/docs`);
-    console.log(
-      `Scalar API Reference available at http://${host}:${port}/api-reference`
+    await fastify.listen({ port: env.PORT, host: env.HOST });
+    fastify.log.info(`Server listening on http://${env.HOST}:${env.PORT}`);
+    fastify.log.info(`Swagger UI available at http://${env.HOST}:${env.PORT}/docs`);
+    fastify.log.info(
+      `Scalar API Reference available at http://${env.HOST}:${env.PORT}/api-reference`
     );
   } catch (err) {
     fastify.log.error(err);
