@@ -1,0 +1,7 @@
+export enum AppointmentStatus {
+  AGENDADO = 'AGENDADO',
+  EM_CONSULTA = 'EM_CONSULTA',
+  FINALIZADO = 'FINALIZADO',
+  CANCELADO = 'CANCELADO',
+}
+
