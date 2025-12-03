@@ -1,6 +1,6 @@
-import { Patient } from '../entities/patient.entity';
-import { PatientRepository } from '../../infrastructure/repositories/patient.repository';
-import { ConflictError } from '../../presentation/errors/app-error';
+import { Patient } from '../../entities/patient.entity';
+import { PatientRepository } from '../../../infrastructure/repositories/patient.repository';
+import { ConflictError } from '../../../presentation/errors/app-error';
 
 export class CreatePatientUseCase {
   constructor(private patientRepository: PatientRepository) {}

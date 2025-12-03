@@ -62,9 +62,7 @@ describe('CreatePatientUseCase', () => {
 
       vi.mocked(patientRepository.findByEmail).mockResolvedValue(existingPatient);
 
-      await expect(createPatientUseCase.execute(patientData)).rejects.toThrow(
-        ConflictError
-      );
+      await expect(createPatientUseCase.execute(patientData)).rejects.toThrow(ConflictError);
       await expect(createPatientUseCase.execute(patientData)).rejects.toThrow(
         'Patient with this email already exists'
       );
@@ -101,4 +99,3 @@ describe('CreatePatientUseCase', () => {
     });
   });
 });
-
