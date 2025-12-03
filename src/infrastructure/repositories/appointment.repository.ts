@@ -111,6 +111,45 @@ export class AppointmentRepository {
     });
   }
 
+  async findById(id: string): Promise<Appointment | null> {
+    const appointment = await this.prisma.appointment.findUnique({
+      where: { id },
+    });
+
+    if (!appointment) {
+      return null;
+    }
+
+    return Appointment.fromPrisma({
+      id: appointment.id,
+      patientId: appointment.patientId,
+      doctorId: appointment.doctorId,
+      date: appointment.date,
+      time: appointment.time,
+      status: appointment.status as AppointmentStatus,
+      createdAt: appointment.createdAt,
+      updatedAt: appointment.updatedAt,
+    });
+  }
+
+  async updateStatus(id: string, status: AppointmentStatus): Promise<Appointment> {
+    const appointment = await this.prisma.appointment.update({
+      where: { id },
+      data: { status },
+    });
+
+    return Appointment.fromPrisma({
+      id: appointment.id,
+      patientId: appointment.patientId,
+      doctorId: appointment.doctorId,
+      date: appointment.date,
+      time: appointment.time,
+      status: appointment.status as AppointmentStatus,
+      createdAt: appointment.createdAt,
+      updatedAt: appointment.updatedAt,
+    });
+  }
+
   async findByIdWithRelations(id: string) {
     const appointment = await this.prisma.appointment.findUnique({
       where: { id },
