@@ -16,11 +16,48 @@ API para agendamento de consultas médicas desenvolvida com TypeScript, Fastify,
 
 ## 📋 Pré-requisitos
 
+### Opção 1: Desenvolvimento Local
 - Node.js >= 18.x
 - PostgreSQL >= 14.x
 - npm ou yarn
 
+### Opção 2: Docker (Recomendado)
+- Docker >= 20.x
+- Docker Compose >= 2.x
+
 ## 🔧 Instalação
+
+### Opção 1: Usando Docker (Recomendado)
+
+1. Clone o repositório:
+```bash
+git clone <repository-url>
+cd api-medical-apoiment
+```
+
+2. Configure as variáveis de ambiente:
+```bash
+cp env.example .env
+```
+
+Edite o arquivo `.env` se necessário (os valores padrão já funcionam).
+
+3. Inicie os containers:
+```bash
+# Modo desenvolvimento (com hot-reload)
+npm run docker:dev
+
+# Ou modo produção
+npm run docker:build
+npm run docker:up
+```
+
+Os containers serão criados automaticamente com:
+- PostgreSQL na porta 5432
+- API na porta 3000
+- Migrações do Prisma executadas automaticamente
+
+### Opção 2: Desenvolvimento Local
 
 1. Clone o repositório:
 ```bash
@@ -112,6 +149,7 @@ src/
 
 ## 🧪 Scripts Disponíveis
 
+### Desenvolvimento Local
 - `npm run dev` - Inicia o servidor em modo desenvolvimento
 - `npm run build` - Compila o projeto TypeScript
 - `npm start` - Inicia o servidor em modo produção
@@ -120,6 +158,15 @@ src/
 - `npm run prisma:studio` - Abre o Prisma Studio
 - `npm run lint` - Executa o linter
 - `npm run format` - Formata o código com Prettier
+
+### Docker
+- `npm run docker:build` - Constrói as imagens Docker
+- `npm run docker:up` - Inicia os containers em modo produção
+- `npm run docker:down` - Para e remove os containers
+- `npm run docker:logs` - Visualiza os logs dos containers
+- `npm run docker:dev` - Inicia em modo desenvolvimento (hot-reload)
+- `npm run docker:dev:build` - Constrói as imagens para desenvolvimento
+- `npm run docker:dev:down` - Para os containers de desenvolvimento
 
 ## 📝 Padrão de Commits
 
