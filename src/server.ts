@@ -4,6 +4,8 @@ import swaggerUi from '@fastify/swagger-ui';
 import scalarApiReference from '@scalar/fastify-api-reference';
 import { prisma } from './config/database';
 import { env } from './config/env';
+import { errorHandler } from './presentation/errors/error-handler';
+import { patientRoutes } from './presentation/routes/patient.routes';
 
 const fastify = Fastify({
   logger: true,
@@ -54,7 +56,10 @@ fastify.register(scalarApiReference, {
   },
 });
 
-// Health check
+fastify.setErrorHandler(errorHandler);
+
+fastify.register(patientRoutes);
+
 fastify.get('/health', async () => {
   return { status: 'ok', timestamp: new Date().toISOString() };
 });
