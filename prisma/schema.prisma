@@ -11,7 +11,7 @@ datasource db {
 }
 
 model Patient {
-  id        String   @id @default(uuidv4())
+  id        String   @id @default(dbgenerated("gen_random_uuid()"))
   fullName  String   @map("full_name")
   email     String   @unique
   phone     String
@@ -24,28 +24,28 @@ model Patient {
 }
 
 model Doctor {
-  id              String   @id @default(uuidv4())
+  id              String   @id @default(dbgenerated("gen_random_uuid()"))
   name            String
   specialty       String
   consultationFee Decimal  @map("consultation_fee") @db.Decimal(8, 2)
   createdAt       DateTime @default(now()) @map("created_at")
   updatedAt       DateTime @updatedAt @map("updated_at")
 
-  schedules Schedule[]
+  schedules    Schedule[]
   appointments Appointment[]
 
   @@map("doctors")
 }
 
 model Schedule {
-  id                  String   @id @default(uuidv4())
-  doctorId            String   @map("doctor_id")
-  availableFromWeekDay Int    @map("available_from_week_day") // 0-6 (Domingo-Sábado)
-  availableToWeekDay  Int      @map("available_to_week_day") // 0-6 (Domingo-Sábado)
-  availableFromTime   String   @map("available_from_time") // HH:mm:ss
-  availableToTime     String   @map("available_to_time") // HH:mm:ss
-  createdAt           DateTime @default(now()) @map("created_at")
-  updatedAt           DateTime @updatedAt @map("updated_at")
+  id                   String   @id @default(dbgenerated("gen_random_uuid()"))
+  doctorId             String   @map("doctor_id")
+  availableFromWeekDay Int      @map("available_from_week_day") // 0-6 (Domingo-Sábado)
+  availableToWeekDay   Int      @map("available_to_week_day") // 0-6 (Domingo-Sábado)
+  availableFromTime    String   @map("available_from_time") // HH:mm:ss
+  availableToTime      String   @map("available_to_time") // HH:mm:ss
+  createdAt            DateTime @default(now()) @map("created_at")
+  updatedAt            DateTime @updatedAt @map("updated_at")
 
   doctor Doctor @relation(fields: [doctorId], references: [id], onDelete: Cascade)
 
@@ -53,14 +53,14 @@ model Schedule {
 }
 
 model Appointment {
-  id         String            @id @default(uuidv4())
-  patientId  String            @map("patient_id")
-  doctorId   String            @map("doctor_id")
-  date       DateTime
-  time       String // HH:mm:ss
-  status     AppointmentStatus @default(AGENDADO)
-  createdAt  DateTime          @default(now()) @map("created_at")
-  updatedAt  DateTime          @updatedAt @map("updated_at")
+  id        String            @id @default(dbgenerated("gen_random_uuid()"))
+  patientId String            @map("patient_id")
+  doctorId  String            @map("doctor_id")
+  date      DateTime
+  time      String // HH:mm:ss
+  status    AppointmentStatus @default(AGENDADO)
+  createdAt DateTime          @default(now()) @map("created_at")
+  updatedAt DateTime          @updatedAt @map("updated_at")
 
   patient Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
   doctor  Doctor  @relation(fields: [doctorId], references: [id], onDelete: Cascade)
@@ -74,4 +74,3 @@ enum AppointmentStatus {
   FINALIZADO
   CANCELADO
 }
-
