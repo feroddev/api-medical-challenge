@@ -28,10 +28,9 @@ function checkCommand(command, description) {
 
 function checkContainerRunning(containerName) {
   try {
-    const output = execSync(
-      `docker ps --filter "name=${containerName}" --format "{{.Names}}"`,
-      { encoding: 'utf-8' }
-    );
+    const output = execSync(`docker ps --filter "name=${containerName}" --format "{{.Names}}"`, {
+      encoding: 'utf-8',
+    });
     return output.trim() === containerName;
   } catch (error) {
     return false;
@@ -108,19 +107,13 @@ async function runTests() {
 
   // Test 2: Verificar se Docker Compose está instalado
   log('\n2. Checking Docker Compose installation...', colors.yellow);
-  let composeInstalled = checkCommand(
-    'docker compose version',
-    'Docker Compose (v2) is installed'
-  );
-  
+  let composeInstalled = checkCommand('docker compose version', 'Docker Compose (v2) is installed');
+
   // Fallback para docker-compose v1
   if (!composeInstalled) {
-    composeInstalled = checkCommand(
-      'docker-compose --version',
-      'Docker Compose (v1) is installed'
-    );
+    composeInstalled = checkCommand('docker-compose --version', 'Docker Compose (v1) is installed');
   }
-  
+
   if (!composeInstalled) {
     log('\n❌ Docker Compose is not installed or not accessible', colors.red);
     process.exit(1);
@@ -153,10 +146,10 @@ async function runTests() {
   // Test 4: Verificar saúde do PostgreSQL
   log('\n4. Checking PostgreSQL health...', colors.yellow);
   try {
-    const pgHealth = execSync(
-      'docker exec medical_appointment_db pg_isready -U medical_user',
-      { encoding: 'utf-8', stdio: 'pipe' }
-    );
+    const pgHealth = execSync('docker exec medical_appointment_db pg_isready -U medical_user', {
+      encoding: 'utf-8',
+      stdio: 'pipe',
+    });
     if (pgHealth.includes('accepting connections')) {
       log('✅ PostgreSQL is accepting connections', colors.green);
     } else {
@@ -206,10 +199,10 @@ async function runTests() {
   // Test 7: Verificar logs dos containers
   log('\n7. Checking container logs for errors...', colors.yellow);
   try {
-    const dbLogs = execSync(
-      'docker logs medical_appointment_db --tail 10 2>&1',
-      { encoding: 'utf-8', stdio: 'pipe' }
-    );
+    const dbLogs = execSync('docker logs medical_appointment_db --tail 10 2>&1', {
+      encoding: 'utf-8',
+      stdio: 'pipe',
+    });
     if (dbLogs.toLowerCase().includes('error')) {
       log('⚠️  PostgreSQL container has errors in logs', colors.yellow);
     } else {
@@ -220,10 +213,10 @@ async function runTests() {
   }
 
   try {
-    const appLogs = execSync(
-      'docker logs medical_appointment_api --tail 20 2>&1',
-      { encoding: 'utf-8', stdio: 'pipe' }
-    );
+    const appLogs = execSync('docker logs medical_appointment_api --tail 20 2>&1', {
+      encoding: 'utf-8',
+      stdio: 'pipe',
+    });
     if (appLogs.toLowerCase().includes('error') || appLogs.toLowerCase().includes('failed')) {
       log('⚠️  API container has errors in logs', colors.yellow);
       log('   Check full logs with: npm run docker:logs', colors.yellow);
@@ -250,4 +243,3 @@ runTests().catch((error) => {
   log(`\n❌ Test failed with error: ${error.message}`, colors.red);
   process.exit(1);
 });
-
