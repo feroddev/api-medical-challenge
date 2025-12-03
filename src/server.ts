@@ -73,7 +73,6 @@ fastify.get('/health', async () => {
 const start = async () => {
   try {
     await fastify.listen({ port: env.PORT, host: env.HOST });
-    fastify.log.info(`Server listening on http://${env.HOST}:${env.PORT}`);
     fastify.log.info(`Swagger UI available at http://${env.HOST}:${env.PORT}/docs`);
     fastify.log.info(
       `Scalar API Reference available at http://${env.HOST}:${env.PORT}/api-reference`
