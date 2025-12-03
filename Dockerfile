@@ -26,6 +26,9 @@ WORKDIR /app
 
 ENV NODE_ENV=production
 
+# Instalar su-exec para mudança de usuário
+RUN apk add --no-cache su-exec
+
 # Criar usuário não-root
 RUN addgroup --system --gid 1001 nodejs
 RUN adduser --system --uid 1001 nodejs
@@ -39,6 +42,9 @@ COPY --from=builder /app/package.json ./package.json
 # Copiar script de entrada
 COPY docker-entrypoint.sh /app/docker-entrypoint.sh
 RUN chmod +x /app/docker-entrypoint.sh
+
+# O entrypoint será executado como root para migrações,
+# depois mudará para nodejs para executar o servidor
 
 EXPOSE 3000
 
