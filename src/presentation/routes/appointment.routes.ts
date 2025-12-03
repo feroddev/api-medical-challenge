@@ -1,6 +1,7 @@
 import { FastifyInstance } from 'fastify';
 import { AppointmentController } from '../controllers/appointment.controller';
 import { CreateAppointmentUseCase } from '../../domain/use-cases/create-appointment/create-appointment.use-case';
+import { CancelAppointmentUseCase } from '../../domain/use-cases/cancel-appointment/cancel-appointment.use-case';
 import { AppointmentRepository } from '../../infrastructure/repositories/appointment.repository';
 import { PatientRepository } from '../../infrastructure/repositories/patient.repository';
 import { DoctorRepository } from '../../infrastructure/repositories/doctor.repository';
@@ -21,7 +22,11 @@ export async function appointmentRoutes(fastify: FastifyInstance) {
     scheduleRepository,
     emailService
   );
-  const appointmentController = new AppointmentController(createAppointmentUseCase);
+  const cancelAppointmentUseCase = new CancelAppointmentUseCase(appointmentRepository);
+  const appointmentController = new AppointmentController(
+    createAppointmentUseCase,
+    cancelAppointmentUseCase
+  );
 
   fastify.post(
     '/appointments',
@@ -113,6 +118,72 @@ export async function appointmentRoutes(fastify: FastifyInstance) {
     },
     async (request, reply) => {
       return appointmentController.create(request, reply);
+    }
+  );
+
+  fastify.patch(
+    '/appointments/:appointmentId/cancel',
+    {
+      schema: {
+        tags: ['appointments'],
+        description: 'Cancel an appointment',
+        params: {
+          type: 'object',
+          required: ['appointmentId'],
+          properties: {
+            appointmentId: {
+              type: 'string',
+              format: 'uuid',
+              description: 'Appointment ID',
+            },
+          },
+        },
+        response: {
+          200: {
+            type: 'object',
+            properties: {
+              id: { type: 'string', format: 'uuid' },
+              patientId: { type: 'string', format: 'uuid' },
+              doctorId: { type: 'string', format: 'uuid' },
+              date: { type: 'string' },
+              time: { type: 'string' },
+              status: {
+                type: 'string',
+                enum: ['AGENDADO', 'EM_CONSULTA', 'FINALIZADO', 'CANCELADO'],
+              },
+              createdAt: { type: 'string', format: 'date-time' },
+              updatedAt: { type: 'string', format: 'date-time' },
+            },
+          },
+          400: {
+            type: 'object',
+            properties: {
+              error: {
+                type: 'object',
+                properties: {
+                  message: { type: 'string' },
+                  statusCode: { type: 'number' },
+                },
+              },
+            },
+          },
+          404: {
+            type: 'object',
+            properties: {
+              error: {
+                type: 'object',
+                properties: {
+                  message: { type: 'string' },
+                  statusCode: { type: 'number' },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    async (request, reply) => {
+      return appointmentController.cancel(request, reply);
     }
   );
 }
