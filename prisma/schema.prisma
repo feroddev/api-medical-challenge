@@ -1,0 +1,77 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Patient {
+  id        String   @id @default(uuid())
+  fullName  String   @map("full_name")
+  email     String   @unique
+  phone     String
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  appointments Appointment[]
+
+  @@map("patients")
+}
+
+model Doctor {
+  id              String   @id @default(uuid())
+  name            String
+  specialty       String
+  consultationFee Decimal  @map("consultation_fee") @db.Decimal(10, 2)
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  schedules Schedule[]
+  appointments Appointment[]
+
+  @@map("doctors")
+}
+
+model Schedule {
+  id                  String   @id @default(uuid())
+  doctorId            String   @map("doctor_id")
+  availableFromWeekDay Int    @map("available_from_week_day") // 0-6 (Domingo-Sábado)
+  availableToWeekDay  Int      @map("available_to_week_day") // 0-6 (Domingo-Sábado)
+  availableFromTime   String   @map("available_from_time") // HH:mm:ss
+  availableToTime     String   @map("available_to_time") // HH:mm:ss
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  doctor Doctor @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+
+  @@map("schedules")
+}
+
+model Appointment {
+  id         String            @id @default(uuid())
+  patientId  String            @map("patient_id")
+  doctorId   String            @map("doctor_id")
+  date       DateTime
+  time       String // HH:mm:ss
+  status     AppointmentStatus @default(AGENDADO)
+  createdAt  DateTime          @default(now()) @map("created_at")
+  updatedAt  DateTime          @updatedAt @map("updated_at")
+
+  patient Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  doctor  Doctor  @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+
+  @@map("appointments")
+}
+
+enum AppointmentStatus {
+  AGENDADO
+  EM_CONSULTA
+  FINALIZADO
+  CANCELADO
+}
+
