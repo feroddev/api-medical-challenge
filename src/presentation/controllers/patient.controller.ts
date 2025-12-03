@@ -1,5 +1,5 @@
 import { FastifyReply, FastifyRequest } from 'fastify';
-import { CreatePatientUseCase } from '../../domain/use-cases/create-patient.use-case';
+import { CreatePatientUseCase } from '../../domain/use-cases/create-patient/create-patient.use-case';
 import { createPatientSchema } from '../schemas/patient.schema';
 
 export class PatientController {

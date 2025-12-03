@@ -1,6 +1,6 @@
 import { FastifyInstance } from 'fastify';
 import { PatientController } from '../controllers/patient.controller';
-import { CreatePatientUseCase } from '../../domain/use-cases/create-patient.use-case';
+import { CreatePatientUseCase } from '../../domain/use-cases/create-patient/create-patient.use-case';
 import { PatientRepository } from '../../infrastructure/repositories/patient.repository';
 import { prisma } from '../../config/database';
 
