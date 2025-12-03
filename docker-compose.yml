@@ -43,7 +43,7 @@ services:
       - medical_network
     volumes:
       - ./prisma:/app/prisma
-    command: sh -c "npx prisma migrate deploy && npm start"
+    command: sh -c "npx prisma migrate deploy && node dist/server.js"
 
 volumes:
   postgres_data:
