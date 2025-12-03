@@ -5,8 +5,9 @@ FROM base AS deps
 WORKDIR /app
 
 # Copiar arquivos de dependências
-COPY package.json package-lock.json* ./
-RUN npm ci
+COPY package.json ./
+COPY package-lock.json* ./
+RUN if [ -f package-lock.json ]; then npm ci; else npm install; fi
 
 # Reconstruir o código fonte apenas quando necessário
 FROM base AS builder
@@ -26,8 +27,8 @@ WORKDIR /app
 
 ENV NODE_ENV=production
 
-# Instalar su-exec para mudança de usuário
-RUN apk add --no-cache su-exec
+# Instalar su-exec e OpenSSL para mudança de usuário e Prisma
+RUN apk add --no-cache su-exec openssl openssl-dev
 
 # Criar usuário não-root
 RUN addgroup --system --gid 1001 nodejs
@@ -38,6 +39,9 @@ COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/prisma ./prisma
 COPY --from=builder /app/package.json ./package.json
+
+# Gerar Prisma Client no stage runner (necessário para os binários)
+RUN npx prisma generate
 
 # Copiar script de entrada
 COPY docker-entrypoint.sh /app/docker-entrypoint.sh
