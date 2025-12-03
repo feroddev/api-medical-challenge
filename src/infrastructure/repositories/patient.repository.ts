@@ -1,5 +1,6 @@
 import { PrismaClient } from '@prisma/client';
 import { Patient } from '../../domain/entities/patient.entity';
+import { CreatePatientInput } from '../../domain/use-cases/create-patient/create-patient.types';
 
 export class PatientRepository {
   constructor(private prisma: PrismaClient) {}
@@ -23,11 +24,7 @@ export class PatientRepository {
     });
   }
 
-  async create(data: {
-    fullName: string;
-    email: string;
-    phone: string;
-  }): Promise<Patient> {
+  async create(data: CreatePatientInput): Promise<Patient> {
     const patient = await this.prisma.patient.create({
       data: {
         fullName: data.fullName,

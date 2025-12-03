@@ -1,15 +1,12 @@
 import { Patient } from '../../entities/patient.entity';
 import { PatientRepository } from '../../../infrastructure/repositories/patient.repository';
 import { ConflictError } from '../../../presentation/errors/app-error';
+import { CreatePatientInput } from './create-patient.types';
 
 export class CreatePatientUseCase {
   constructor(private patientRepository: PatientRepository) {}
 
-  async execute(data: {
-    fullName: string;
-    email: string;
-    phone: string;
-  }): Promise<Patient> {
+  async execute(data: CreatePatientInput): Promise<Patient> {
     const existingPatient = await this.patientRepository.findByEmail(data.email);
 
     if (existingPatient) {
@@ -21,4 +18,3 @@ export class CreatePatientUseCase {
     return patient;
   }
 }
-
