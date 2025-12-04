@@ -7,7 +7,7 @@ WORKDIR /app
 # Copiar arquivos de dependências
 COPY package.json ./
 COPY package-lock.json* ./
-RUN if [ -f package-lock.json ]; then npm ci; else npm install; fi
+RUN if [ -f package-lock.json ]; then npm ci --include=dev; else npm install --include=dev; fi
 
 # Reconstruir o código fonte apenas quando necessário
 FROM base AS builder
@@ -39,6 +39,7 @@ COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/prisma ./prisma
 COPY --from=builder /app/package.json ./package.json
+COPY --from=builder /app/tsconfig.json ./tsconfig.json
 
 # Gerar Prisma Client no stage runner (necessário para os binários)
 RUN npx prisma generate

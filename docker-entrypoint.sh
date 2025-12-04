@@ -45,15 +45,41 @@ if [ "$(id -u)" = "0" ]; then
   sleep 3
   wait_for_db
   
-  echo "📦 Running database migrations as root..."
-  npx prisma migrate deploy || {
-    echo "⚠️  Migration failed, retrying in 5 seconds..."
+  echo "🗑️  Resetting database (drop and migrate)..."
+  npx prisma migrate reset --force --skip-seed || {
+    echo "⚠️  Database reset failed, retrying in 5 seconds..."
     sleep 5
-    npx prisma migrate deploy || {
-      echo "❌ Migration failed after retry"
+    npx prisma migrate reset --force --skip-seed || {
+      echo "❌ Database reset failed after retry"
       exit 1
     }
   }
+  
+  echo "🌱 Running database seed..."
+  if [ -f ./node_modules/.bin/tsx ]; then
+    echo "✅ Using tsx from node_modules..."
+    ./node_modules/.bin/tsx prisma/seed.ts || {
+      echo "⚠️  Seed failed, retrying in 5 seconds..."
+      sleep 5
+      ./node_modules/.bin/tsx prisma/seed.ts || {
+        echo "❌ Seed failed after retry"
+        exit 1
+      }
+    }
+  else
+    echo "⚠️  tsx not found in node_modules, trying npx..."
+    npx --yes tsx prisma/seed.ts || {
+      echo "⚠️  Seed failed with npx, trying npm run..."
+      npm run prisma:seed || {
+        echo "⚠️  Seed failed, retrying in 5 seconds..."
+        sleep 5
+        npm run prisma:seed || {
+          echo "❌ Seed failed after retry"
+          exit 1
+        }
+      }
+    }
+  fi
   
   # Em desenvolvimento, gerar Prisma Client se necessário
   if [ "$NODE_ENV" = "development" ]; then
@@ -71,16 +97,42 @@ else
   sleep 3
   wait_for_db
   
-  # Se já estamos como nodejs, executar migrações e servidor
-  echo "📦 Running database migrations..."
-  npx prisma migrate deploy || {
-    echo "⚠️  Migration failed, retrying in 5 seconds..."
+  # Se já estamos como nodejs, executar reset do banco (drop, migrate e seed)
+  echo "🗑️  Resetting database (drop and migrate)..."
+  npx prisma migrate reset --force --skip-seed || {
+    echo "⚠️  Database reset failed, retrying in 5 seconds..."
     sleep 5
-    npx prisma migrate deploy || {
-      echo "❌ Migration failed after retry"
+    npx prisma migrate reset --force --skip-seed || {
+      echo "❌ Database reset failed after retry"
       exit 1
     }
   }
+  
+  echo "🌱 Running database seed..."
+  if [ -f ./node_modules/.bin/tsx ]; then
+    echo "✅ Using tsx from node_modules..."
+    ./node_modules/.bin/tsx prisma/seed.ts || {
+      echo "⚠️  Seed failed, retrying in 5 seconds..."
+      sleep 5
+      ./node_modules/.bin/tsx prisma/seed.ts || {
+        echo "❌ Seed failed after retry"
+        exit 1
+      }
+    }
+  else
+    echo "⚠️  tsx not found in node_modules, trying npx..."
+    npx --yes tsx prisma/seed.ts || {
+      echo "⚠️  Seed failed with npx, trying npm run..."
+      npm run prisma:seed || {
+        echo "⚠️  Seed failed, retrying in 5 seconds..."
+        sleep 5
+        npm run prisma:seed || {
+          echo "❌ Seed failed after retry"
+          exit 1
+        }
+      }
+    }
+  fi
   
   # Em desenvolvimento, gerar Prisma Client se necessário
   if [ "$NODE_ENV" = "development" ]; then
