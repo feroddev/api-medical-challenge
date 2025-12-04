@@ -12,7 +12,7 @@ export async function patientRoutes(fastify: FastifyInstance) {
   const patientController = new PatientController(createPatientUseCase, getPatientUseCase);
 
   fastify.post(
-    '/pacients',
+    '/patients',
     {
       schema: {
         tags: ['patients'],
@@ -139,4 +139,3 @@ export async function patientRoutes(fastify: FastifyInstance) {
     }
   );
 }
-
