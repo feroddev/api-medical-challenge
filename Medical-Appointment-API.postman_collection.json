@@ -1,0 +1,269 @@
+{
+  "info": {
+    "_postman_id": "medical-appointment-api",
+    "name": "Medical Appointment API",
+    "description": "Coleção de requisições para testar a API de agendamento médico\n\n**ENDPOINTS CONFORME README:**\n- POST `/pacients` - Criar paciente\n- POST `/appointments` - Criar agendamento\n- PATCH `/appointments/:appointmentId/cancel` - Cancelar agendamento\n- POST `/doctors/:doctorId/agenda` - Criar agenda do médico\n- POST `/doctor` - Criar médico\n- GET `/patient/:patientId` - Buscar paciente com consultas\n\n**IMPORTANTE:**\n- A rota de criação de paciente é `/pacients` (sem 't'), não `/patients`\n- Os IDs são salvos automaticamente nas variáveis de coleção após criar recursos\n- Certifique-se de que o Content-Type está definido como `application/json`\n- Use a ordem sugerida: Health Check → Create Doctor → Create Patient → Create Schedule → Create Appointment",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health Check",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            },
+            "description": "Verifica se a API está funcionando"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Patients",
+      "item": [
+        {
+          "name": "Create Patient",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const response = pm.response.json();",
+                  "    pm.collectionVariables.set('patientId', response.id);",
+                  "    if (pm.environment.get('patientId') !== undefined) {",
+                  "        pm.environment.set('patientId', response.id);",
+                  "    }",
+                  "    console.log('Patient ID salvo:', response.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"João Silva\",\n  \"email\": \"joao.silva@email.com\",\n  \"phone\": \"11987654321\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/patients",
+              "host": ["{{baseUrl}}"],
+              "path": ["patients"]
+            },
+            "description": "Cria um novo paciente\n\n**ATENÇÃO:** A rota é `/patients`\n\nCampos obrigatórios:\n- fullName: Nome completo do paciente\n- email: Email válido do paciente\n- phone: Telefone do paciente"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Patient by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/patient/{{patientId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["patient", "{{patientId}}"]
+            },
+            "description": "Busca um paciente pelo ID com todos os seus agendamentos\n\n**Como usar:**\n1. Primeiro crie um paciente usando 'Create Patient'\n2. O ID será salvo automaticamente na variável `patientId`\n3. Ou substitua `{{patientId}}` pelo UUID do paciente desejado"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Doctors",
+      "item": [
+        {
+          "name": "Create Doctor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const response = pm.response.json();",
+                  "    pm.collectionVariables.set('doctorId', response.id);",
+                  "    if (pm.environment.get('doctorId') !== undefined) {",
+                  "        pm.environment.set('doctorId', response.id);",
+                  "    }",
+                  "    console.log('Doctor ID salvo:', response.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dr. Maria Santos\",\n  \"specialty\": \"Cardiologia\",\n  \"consultationFee\": 250.00\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/doctor",
+              "host": ["{{baseUrl}}"],
+              "path": ["doctor"]
+            },
+            "description": "Cria um novo médico\n\nCampos obrigatórios:\n- name: Nome do médico\n- specialty: Especialidade do médico\n- consultationFee: Valor da consulta (número)"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Schedules",
+      "item": [
+        {
+          "name": "Create Schedule",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"availableFromWeekDay\": 1,\n  \"availableToWeekDay\": 5,\n  \"availableFromTime\": \"08:00:00\",\n  \"availableToTime\": \"18:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/doctors/{{doctorId}}/agenda",
+              "host": ["{{baseUrl}}"],
+              "path": ["doctors", "{{doctorId}}", "agenda"]
+            },
+            "description": "Cria uma agenda para um médico\n\n**Dias da semana:**\n- 0 = Domingo\n- 1 = Segunda-feira\n- 2 = Terça-feira\n- 3 = Quarta-feira\n- 4 = Quinta-feira\n- 5 = Sexta-feira\n- 6 = Sábado\n\n**Formato de hora:** HH:mm:ss (ex: 08:00:00, 18:00:00)\n\n**Como usar:**\n1. Primeiro crie um médico usando 'Create Doctor'\n2. O ID será salvo automaticamente na variável `doctorId`\n3. Ou substitua `{{doctorId}}` pelo UUID do médico desejado"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Appointments",
+      "item": [
+        {
+          "name": "Create Appointment",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const response = pm.response.json();",
+                  "    pm.collectionVariables.set('appointmentId', response.id);",
+                  "    if (pm.environment.get('appointmentId') !== undefined) {",
+                  "        pm.environment.set('appointmentId', response.id);",
+                  "    }",
+                  "    console.log('Appointment ID salvo:', response.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"{{patientId}}\",\n  \"doctorId\": \"{{doctorId}}\",\n  \"date\": \"2024-12-15\",\n  \"time\": \"10:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/appointments",
+              "host": ["{{baseUrl}}"],
+              "path": ["appointments"]
+            },
+            "description": "Cria um novo agendamento\n\n**Formato de data:** YYYY-MM-DD (ex: 2024-12-15)\n**Formato de hora:** HH:mm:ss (ex: 10:00:00)\n\n**Como usar:**\n1. Primeiro crie um paciente e um médico\n2. Os IDs serão salvos automaticamente nas variáveis `patientId` e `doctorId`\n3. Ou substitua os valores pelos UUIDs desejados\n4. Ajuste a data e hora conforme necessário"
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel Appointment",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/appointments/{{appointmentId}}/cancel",
+              "host": ["{{baseUrl}}"],
+              "path": ["appointments", "{{appointmentId}}", "cancel"]
+            },
+            "description": "Cancela um agendamento\n\n**Como usar:**\n1. Primeiro crie um agendamento usando 'Create Appointment'\n2. O ID será salvo automaticamente na variável `appointmentId`\n3. Ou substitua `{{appointmentId}}` pelo UUID do agendamento desejado"
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "patientId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "doctorId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "appointmentId",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}
