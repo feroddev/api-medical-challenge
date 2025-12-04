@@ -5,13 +5,6 @@ const prisma = new PrismaClient();
 async function main() {
   console.log('🌱 Starting database seeding...');
 
-  // Limpar dados existentes (opcional - descomente se quiser resetar)
-  // await prisma.appointment.deleteMany();
-  // await prisma.schedule.deleteMany();
-  // await prisma.doctor.deleteMany();
-  // await prisma.patient.deleteMany();
-
-  // Criar 2 pacientes
   console.log('👤 Creating patients...');
   const patient1 = await prisma.patient.upsert({
     where: { email: 'joao.silva@email.com' },
@@ -35,10 +28,8 @@ async function main() {
 
   console.log('✅ Patients created:', { patient1: patient1.id, patient2: patient2.id });
 
-  // Criar 2 médicos com agendas individuais (1 schedule cada)
   console.log('👨‍⚕️ Creating doctors with single schedules...');
 
-  // Verificar se os médicos já existem antes de criar
   let doctor1 = await prisma.doctor.findFirst({
     where: { name: 'Dr. Carlos Mendes' },
     include: { schedules: true },
@@ -52,8 +43,8 @@ async function main() {
         consultationFee: 250.0,
         schedules: {
           create: {
-            availableFromWeekDay: 1, // Segunda-feira
-            availableToWeekDay: 1, // Segunda-feira
+            availableFromWeekDay: 1,
+            availableToWeekDay: 1,
             availableFromTime: '08:00:00',
             availableToTime: '12:00:00',
           },
@@ -63,17 +54,25 @@ async function main() {
         schedules: true,
       },
     });
-  } else if (doctor1.schedules.length === 0) {
-    // Se o médico existe mas não tem schedules, criar
-    await prisma.schedule.create({
-      data: {
-        doctorId: doctor1.id,
-        availableFromWeekDay: 1,
-        availableToWeekDay: 1,
-        availableFromTime: '08:00:00',
-        availableToTime: '12:00:00',
-      },
-    });
+  } else {
+    if (doctor1.schedules.length !== 1) {
+      await prisma.schedule.deleteMany({
+        where: { doctorId: doctor1.id },
+      });
+      await prisma.schedule.create({
+        data: {
+          doctorId: doctor1.id,
+          availableFromWeekDay: 1,
+          availableToWeekDay: 1,
+          availableFromTime: '08:00:00',
+          availableToTime: '12:00:00',
+        },
+      });
+      doctor1 = await prisma.doctor.findFirst({
+        where: { id: doctor1.id },
+        include: { schedules: true },
+      })!;
+    }
   }
 
   let doctor2 = await prisma.doctor.findFirst({
@@ -89,8 +88,8 @@ async function main() {
         consultationFee: 180.0,
         schedules: {
           create: {
-            availableFromWeekDay: 3, // Quarta-feira
-            availableToWeekDay: 3, // Quarta-feira
+            availableFromWeekDay: 3,
+            availableToWeekDay: 3,
             availableFromTime: '14:00:00',
             availableToTime: '18:00:00',
           },
@@ -100,17 +99,25 @@ async function main() {
         schedules: true,
       },
     });
-  } else if (doctor2.schedules.length === 0) {
-    // Se o médico existe mas não tem schedules, criar
-    await prisma.schedule.create({
-      data: {
-        doctorId: doctor2.id,
-        availableFromWeekDay: 3,
-        availableToWeekDay: 3,
-        availableFromTime: '14:00:00',
-        availableToTime: '18:00:00',
-      },
-    });
+  } else {
+    if (doctor2.schedules.length !== 1) {
+      await prisma.schedule.deleteMany({
+        where: { doctorId: doctor2.id },
+      });
+      await prisma.schedule.create({
+        data: {
+          doctorId: doctor2.id,
+          availableFromWeekDay: 3,
+          availableToWeekDay: 3,
+          availableFromTime: '14:00:00',
+          availableToTime: '18:00:00',
+        },
+      });
+      doctor2 = await prisma.doctor.findFirst({
+        where: { id: doctor2.id },
+        include: { schedules: true },
+      })!;
+    }
   }
 
   console.log('✅ Doctors with single schedules created:', {
@@ -118,7 +125,6 @@ async function main() {
     doctor2: doctor2.id,
   });
 
-  // Criar 2 médicos com agendas múltiplas (vários schedules)
   console.log('👨‍⚕️ Creating doctors with multiple schedules...');
 
   let doctor3 = await prisma.doctor.findFirst({
@@ -135,20 +141,20 @@ async function main() {
         schedules: {
           create: [
             {
-              availableFromWeekDay: 1, // Segunda-feira
-              availableToWeekDay: 1, // Segunda-feira
+              availableFromWeekDay: 1,
+              availableToWeekDay: 1,
               availableFromTime: '09:00:00',
               availableToTime: '12:00:00',
             },
             {
-              availableFromWeekDay: 3, // Quarta-feira
-              availableToWeekDay: 3, // Quarta-feira
+              availableFromWeekDay: 3,
+              availableToWeekDay: 3,
               availableFromTime: '09:00:00',
               availableToTime: '12:00:00',
             },
             {
-              availableFromWeekDay: 5, // Sexta-feira
-              availableToWeekDay: 5, // Sexta-feira
+              availableFromWeekDay: 5,
+              availableToWeekDay: 5,
               availableFromTime: '14:00:00',
               availableToTime: '17:00:00',
             },
@@ -159,33 +165,41 @@ async function main() {
         schedules: true,
       },
     });
-  } else if (doctor3.schedules.length === 0) {
-    // Se o médico existe mas não tem schedules, criar
-    await prisma.schedule.createMany({
-      data: [
-        {
-          doctorId: doctor3.id,
-          availableFromWeekDay: 1,
-          availableToWeekDay: 1,
-          availableFromTime: '09:00:00',
-          availableToTime: '12:00:00',
-        },
-        {
-          doctorId: doctor3.id,
-          availableFromWeekDay: 3,
-          availableToWeekDay: 3,
-          availableFromTime: '09:00:00',
-          availableToTime: '12:00:00',
-        },
-        {
-          doctorId: doctor3.id,
-          availableFromWeekDay: 5,
-          availableToWeekDay: 5,
-          availableFromTime: '14:00:00',
-          availableToTime: '17:00:00',
-        },
-      ],
-    });
+  } else {
+    if (doctor3.schedules.length < 2) {
+      await prisma.schedule.deleteMany({
+        where: { doctorId: doctor3.id },
+      });
+      await prisma.schedule.createMany({
+        data: [
+          {
+            doctorId: doctor3.id,
+            availableFromWeekDay: 1,
+            availableToWeekDay: 1,
+            availableFromTime: '09:00:00',
+            availableToTime: '12:00:00',
+          },
+          {
+            doctorId: doctor3.id,
+            availableFromWeekDay: 3,
+            availableToWeekDay: 3,
+            availableFromTime: '09:00:00',
+            availableToTime: '12:00:00',
+          },
+          {
+            doctorId: doctor3.id,
+            availableFromWeekDay: 5,
+            availableToWeekDay: 5,
+            availableFromTime: '14:00:00',
+            availableToTime: '17:00:00',
+          },
+        ],
+      });
+      doctor3 = await prisma.doctor.findFirst({
+        where: { id: doctor3.id },
+        include: { schedules: true },
+      })!;
+    }
   }
 
   let doctor4 = await prisma.doctor.findFirst({
@@ -202,20 +216,20 @@ async function main() {
         schedules: {
           create: [
             {
-              availableFromWeekDay: 2, // Terça-feira
-              availableToWeekDay: 2, // Terça-feira
+              availableFromWeekDay: 2,
+              availableToWeekDay: 2,
               availableFromTime: '08:00:00',
               availableToTime: '11:00:00',
             },
             {
-              availableFromWeekDay: 4, // Quinta-feira
-              availableToWeekDay: 4, // Quinta-feira
+              availableFromWeekDay: 4,
+              availableToWeekDay: 4,
               availableFromTime: '13:00:00',
               availableToTime: '16:00:00',
             },
             {
-              availableFromWeekDay: 6, // Sábado
-              availableToWeekDay: 6, // Sábado
+              availableFromWeekDay: 6,
+              availableToWeekDay: 6,
               availableFromTime: '09:00:00',
               availableToTime: '12:00:00',
             },
@@ -226,33 +240,41 @@ async function main() {
         schedules: true,
       },
     });
-  } else if (doctor4.schedules.length === 0) {
-    // Se o médico existe mas não tem schedules, criar
-    await prisma.schedule.createMany({
-      data: [
-        {
-          doctorId: doctor4.id,
-          availableFromWeekDay: 2,
-          availableToWeekDay: 2,
-          availableFromTime: '08:00:00',
-          availableToTime: '11:00:00',
-        },
-        {
-          doctorId: doctor4.id,
-          availableFromWeekDay: 4,
-          availableToWeekDay: 4,
-          availableFromTime: '13:00:00',
-          availableToTime: '16:00:00',
-        },
-        {
-          doctorId: doctor4.id,
-          availableFromWeekDay: 6,
-          availableToWeekDay: 6,
-          availableFromTime: '09:00:00',
-          availableToTime: '12:00:00',
-        },
-      ],
-    });
+  } else {
+    if (doctor4.schedules.length < 2) {
+      await prisma.schedule.deleteMany({
+        where: { doctorId: doctor4.id },
+      });
+      await prisma.schedule.createMany({
+        data: [
+          {
+            doctorId: doctor4.id,
+            availableFromWeekDay: 2,
+            availableToWeekDay: 2,
+            availableFromTime: '08:00:00',
+            availableToTime: '11:00:00',
+          },
+          {
+            doctorId: doctor4.id,
+            availableFromWeekDay: 4,
+            availableToWeekDay: 4,
+            availableFromTime: '13:00:00',
+            availableToTime: '16:00:00',
+          },
+          {
+            doctorId: doctor4.id,
+            availableFromWeekDay: 6,
+            availableToWeekDay: 6,
+            availableFromTime: '09:00:00',
+            availableToTime: '12:00:00',
+          },
+        ],
+      });
+      doctor4 = await prisma.doctor.findFirst({
+        where: { id: doctor4.id },
+        include: { schedules: true },
+      })!;
+    }
   }
 
   console.log('✅ Doctors with multiple schedules created:', {
@@ -260,7 +282,112 @@ async function main() {
     doctor4: doctor4.id,
   });
 
-  // Resumo
+  console.log('👨‍⚕️ Creating doctors with Monday to Friday schedules (8am-5pm)...');
+
+  let doctor5 = await prisma.doctor.findFirst({
+    where: { name: 'Dr. Lucas Oliveira' },
+    include: { schedules: true },
+  });
+
+  if (!doctor5) {
+    doctor5 = await prisma.doctor.create({
+      data: {
+        name: 'Dr. Lucas Oliveira',
+        specialty: 'Clínica Geral',
+        consultationFee: 200.0,
+        schedules: {
+          create: {
+            availableFromWeekDay: 1,
+            availableToWeekDay: 5,
+            availableFromTime: '08:00:00',
+            availableToTime: '17:00:00',
+          },
+        },
+      },
+      include: {
+        schedules: true,
+      },
+    });
+  } else {
+    if (doctor5.schedules.length !== 1 || 
+        doctor5.schedules[0].availableFromWeekDay !== 1 || 
+        doctor5.schedules[0].availableToWeekDay !== 5) {
+      await prisma.schedule.deleteMany({
+        where: { doctorId: doctor5.id },
+      });
+      await prisma.schedule.create({
+        data: {
+          doctorId: doctor5.id,
+          availableFromWeekDay: 1,
+          availableToWeekDay: 5,
+          availableFromTime: '08:00:00',
+          availableToTime: '17:00:00',
+        },
+      });
+      doctor5 = await prisma.doctor.findFirst({
+        where: { id: doctor5.id },
+        include: { schedules: true },
+      })!;
+    }
+  }
+
+  let doctor6 = await prisma.doctor.findFirst({
+    where: { name: 'Dra. Juliana Martins' },
+    include: { schedules: true },
+  });
+
+  if (!doctor6) {
+    doctor6 = await prisma.doctor.create({
+      data: {
+        name: 'Dra. Juliana Martins',
+        specialty: 'Ginecologia',
+        consultationFee: 280.0,
+        schedules: {
+          create: {
+            availableFromWeekDay: 1,
+            availableToWeekDay: 5,
+            availableFromTime: '08:00:00',
+            availableToTime: '17:00:00',
+          },
+        },
+      },
+      include: {
+        schedules: true,
+      },
+    });
+  } else {
+    if (doctor6.schedules.length !== 1 || 
+        doctor6.schedules[0].availableFromWeekDay !== 1 || 
+        doctor6.schedules[0].availableToWeekDay !== 5) {
+      await prisma.schedule.deleteMany({
+        where: { doctorId: doctor6.id },
+      });
+      await prisma.schedule.create({
+        data: {
+          doctorId: doctor6.id,
+          availableFromWeekDay: 1,
+          availableToWeekDay: 5,
+          availableFromTime: '08:00:00',
+          availableToTime: '17:00:00',
+        },
+      });
+      doctor6 = await prisma.doctor.findFirst({
+        where: { id: doctor6.id },
+        include: { schedules: true },
+      })!;
+    }
+  }
+
+  console.log('✅ Doctors with Monday to Friday schedules created:', {
+    doctor5: doctor5.id,
+    doctor6: doctor6.id,
+  });
+
+  const allDoctors = await prisma.doctor.findMany({
+    include: { schedules: true },
+    orderBy: { name: 'asc' },
+  });
+
   const doctorsCount = await prisma.doctor.count();
   const schedulesCount = await prisma.schedule.count();
   const patientsCount = await prisma.patient.count();
@@ -269,6 +396,11 @@ async function main() {
   console.log(`   - Doctors: ${doctorsCount}`);
   console.log(`   - Schedules: ${schedulesCount}`);
   console.log(`   - Patients: ${patientsCount}`);
+  console.log('\n📋 Doctors schedules details:');
+  allDoctors.forEach((doctor) => {
+    const scheduleType = doctor.schedules.length === 1 ? 'Individual' : 'Multiple';
+    console.log(`   - ${doctor.name}: ${doctor.schedules.length} schedule(s) (${scheduleType})`);
+  });
   console.log('\n✅ Database seeding completed successfully!');
 }
 
