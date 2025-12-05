@@ -15,9 +15,11 @@ export interface PatientWithAppointments {
       id: string;
       name: string;
       specialty: string;
+      consultationFee: any;
     };
     createdAt: Date;
     updatedAt: Date;
   }>;
+  totalAppointments?: number;
 }
 

@@ -1,6 +1,7 @@
 import { PrismaClient } from '@prisma/client';
 import { Patient } from '../../domain/entities/patient.entity';
 import { CreatePatientInput } from '../../domain/use-cases/create-patient/types/create-patient.types';
+import { PaginationParams } from '../utils/pagination';
 
 export class PatientRepository {
   constructor(private prisma: PrismaClient) {}
@@ -62,7 +63,7 @@ export class PatientRepository {
     });
   }
 
-  async findByIdWithAppointments(id: string) {
+  async findByIdWithAppointments(id: string, pagination?: PaginationParams) {
     const patient = await this.prisma.patient.findUnique({
       where: { id },
       include: {
@@ -73,6 +74,7 @@ export class PatientRepository {
                 id: true,
                 name: true,
                 specialty: true,
+                consultationFee: true,
               },
             },
           },
@@ -87,6 +89,14 @@ export class PatientRepository {
       return null;
     }
 
+    const totalAppointments = patient.appointments.length;
+    let appointments = patient.appointments;
+
+    if (pagination) {
+      const skip = (pagination.page - 1) * pagination.pageSize;
+      appointments = patient.appointments.slice(skip, skip + pagination.pageSize);
+    }
+
     return {
       patient: Patient.fromPrisma({
         id: patient.id,
@@ -96,7 +106,7 @@ export class PatientRepository {
         createdAt: patient.createdAt,
         updatedAt: patient.updatedAt,
       }),
-      appointments: patient.appointments.map((appointment) => ({
+      appointments: appointments.map((appointment) => ({
         id: appointment.id,
         doctorId: appointment.doctorId,
         date: appointment.date,
@@ -106,10 +116,41 @@ export class PatientRepository {
           id: appointment.doctor.id,
           name: appointment.doctor.name,
           specialty: appointment.doctor.specialty,
+          consultationFee: appointment.doctor.consultationFee,
         },
         createdAt: appointment.createdAt,
         updatedAt: appointment.updatedAt,
       })),
+      totalAppointments,
+    };
+  }
+
+  async findAll(pagination: PaginationParams) {
+    const skip = (pagination.page - 1) * pagination.pageSize;
+
+    const [patients, total] = await Promise.all([
+      this.prisma.patient.findMany({
+        skip,
+        take: pagination.pageSize,
+        orderBy: {
+          createdAt: 'desc',
+        },
+      }),
+      this.prisma.patient.count(),
+    ]);
+
+    return {
+      data: patients.map((patient) =>
+        Patient.fromPrisma({
+          id: patient.id,
+          fullName: patient.fullName,
+          email: patient.email,
+          phone: patient.phone,
+          createdAt: patient.createdAt,
+          updatedAt: patient.updatedAt,
+        })
+      ),
+      total,
     };
   }
 }
