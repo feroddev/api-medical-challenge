@@ -1,5 +1,6 @@
 import { PrismaClient } from '@prisma/client';
 import { CreateDoctorInput } from '../../presentation/schemas/doctor.schema';
+import { PaginationParams } from '../utils/pagination';
 
 export interface Doctor {
   id: string;
@@ -48,6 +49,33 @@ export class DoctorRepository {
       consultationFee: Number(doctor.consultationFee),
       createdAt: doctor.createdAt,
       updatedAt: doctor.updatedAt,
+    };
+  }
+
+  async findAll(pagination: PaginationParams) {
+    const skip = (pagination.page - 1) * pagination.pageSize;
+
+    const [doctors, total] = await Promise.all([
+      this.prisma.doctor.findMany({
+        skip,
+        take: pagination.pageSize,
+        orderBy: {
+          createdAt: 'desc',
+        },
+      }),
+      this.prisma.doctor.count(),
+    ]);
+
+    return {
+      data: doctors.map((doctor) => ({
+        id: doctor.id,
+        name: doctor.name,
+        specialty: doctor.specialty,
+        consultationFee: Number(doctor.consultationFee),
+        createdAt: doctor.createdAt,
+        updatedAt: doctor.updatedAt,
+      })),
+      total,
     };
   }
 }
