@@ -7,6 +7,8 @@ const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   MAILTRAP_API_TOKEN: z.string().optional(),
   MAILTRAP_INBOX_ID: z.string().optional(),
+  MAILTRAP_SENDER_EMAIL: z.string().email().optional(),
+  MAILTRAP_SENDER_NAME: z.string().default('Sistema de Agendamento Médico'),
 });
 
 export type Env = z.infer<typeof envSchema>;
