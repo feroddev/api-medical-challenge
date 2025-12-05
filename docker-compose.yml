@@ -3,6 +3,8 @@ services:
     image: postgres:16-alpine
     container_name: medical_appointment_db
     restart: unless-stopped
+    env_file:
+      - .env
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-medical_user}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-medical_password}
@@ -28,17 +30,23 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      args:
+        NODE_ENV: ${NODE_ENV:-production}
     container_name: medical_appointment_api
     restart: unless-stopped
+    env_file:
+      - .env
     ports:
       - '${APP_PORT:-3000}:3000'
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-medical_user}:${POSTGRES_PASSWORD:-medical_password}@postgres:5432/${POSTGRES_DB:-medical_appointment}?schema=public
-      PORT: 3000
-      HOST: 0.0.0.0
-      NODE_ENV: ${NODE_ENV:-development}
+      PORT: ${PORT:-3000}
+      HOST: ${HOST:-0.0.0.0}
+      NODE_ENV: ${NODE_ENV:-production}
       MAILTRAP_API_TOKEN: ${MAILTRAP_API_TOKEN:-}
       MAILTRAP_INBOX_ID: ${MAILTRAP_INBOX_ID:-}
+      MAILTRAP_SENDER_EMAIL: ${MAILTRAP_SENDER_EMAIL:-}
+      MAILTRAP_SENDER_NAME: ${MAILTRAP_SENDER_NAME:-Sistema de Agendamento Médico}
     depends_on:
       postgres:
         condition: service_healthy
@@ -46,6 +54,7 @@ services:
       - medical_network
     volumes:
       - ./prisma:/app/prisma
+      - ./src:/app/src
 
 volumes:
   postgres_data:
