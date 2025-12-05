@@ -25,7 +25,96 @@ export async function appointmentRoutes(fastify: FastifyInstance) {
   const cancelAppointmentUseCase = new CancelAppointmentUseCase(appointmentRepository);
   const appointmentController = new AppointmentController(
     createAppointmentUseCase,
-    cancelAppointmentUseCase
+    cancelAppointmentUseCase,
+    appointmentRepository
+  );
+
+  fastify.get(
+    '/appointments',
+    {
+      schema: {
+        tags: ['appointments'],
+        description: 'List all appointments with pagination',
+        querystring: {
+          type: 'object',
+          properties: {
+            page: {
+              type: 'number',
+              minimum: 1,
+              default: 1,
+              description: 'Page number',
+            },
+            pageSize: {
+              type: 'number',
+              minimum: 1,
+              maximum: 100,
+              default: 10,
+              description: 'Number of items per page',
+            },
+          },
+        },
+        response: {
+          200: {
+            type: 'object',
+            properties: {
+              data: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: {
+                    id: { type: 'string', format: 'uuid' },
+                    patientId: { type: 'string', format: 'uuid' },
+                    doctorId: { type: 'string', format: 'uuid' },
+                    date: { type: 'string', description: 'Formatted date: "9 de Set, 2025"' },
+                    hora: { type: 'string', description: 'Formatted time: "14h30"' },
+                    status: {
+                      type: 'string',
+                      enum: ['AGENDADO', 'EM_CONSULTA', 'FINALIZADO', 'CANCELADO'],
+                    },
+                    patient: {
+                      type: 'object',
+                      properties: {
+                        id: { type: 'string', format: 'uuid' },
+                        fullName: { type: 'string' },
+                        email: { type: 'string', format: 'email' },
+                      },
+                    },
+                    doctor: {
+                      type: 'object',
+                      properties: {
+                        id: { type: 'string', format: 'uuid' },
+                        name: { type: 'string' },
+                        specialty: { type: 'string' },
+                        consultationFee: {
+                          type: 'string',
+                          description: 'Formatted price: "R$ 100,00"',
+                        },
+                      },
+                    },
+                    createdAt: { type: 'string', format: 'date-time' },
+                    updatedAt: { type: 'string', format: 'date-time' },
+                  },
+                },
+              },
+              pagination: {
+                type: 'object',
+                properties: {
+                  page: { type: 'number' },
+                  pageSize: { type: 'number' },
+                  totalItems: { type: 'number' },
+                  totalPages: { type: 'number' },
+                  hasNextPage: { type: 'boolean' },
+                  hasPreviousPage: { type: 'boolean' },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    async (request, reply) => {
+      return appointmentController.list(request, reply);
+    }
   );
 
   fastify.post(
@@ -67,8 +156,8 @@ export async function appointmentRoutes(fastify: FastifyInstance) {
               id: { type: 'string', format: 'uuid' },
               patientId: { type: 'string', format: 'uuid' },
               doctorId: { type: 'string', format: 'uuid' },
-              date: { type: 'string' },
-              time: { type: 'string' },
+              date: { type: 'string', description: 'Formatted date: "9 de Set, 2025"' },
+              hora: { type: 'string', description: 'Formatted time: "14h30"' },
               status: {
                 type: 'string',
                 enum: ['AGENDADO', 'EM_CONSULTA', 'FINALIZADO', 'CANCELADO'],
@@ -145,8 +234,8 @@ export async function appointmentRoutes(fastify: FastifyInstance) {
               id: { type: 'string', format: 'uuid' },
               patientId: { type: 'string', format: 'uuid' },
               doctorId: { type: 'string', format: 'uuid' },
-              date: { type: 'string' },
-              time: { type: 'string' },
+              date: { type: 'string', description: 'Formatted date: "9 de Set, 2025"' },
+              hora: { type: 'string', description: 'Formatted time: "14h30"' },
               status: {
                 type: 'string',
                 enum: ['AGENDADO', 'EM_CONSULTA', 'FINALIZADO', 'CANCELADO'],
