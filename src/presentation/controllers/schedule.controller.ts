@@ -1,6 +1,7 @@
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { CreateScheduleUseCase } from '../../domain/use-cases/create-schedule/create-schedule.use-case';
 import { createScheduleSchema } from '../schemas/schedule.schema';
+import { formatTime } from '../../infrastructure/utils/date-formatter';
 
 interface DoctorParams {
   doctorId: string;
@@ -22,8 +23,8 @@ export class ScheduleController {
       doctorId: schedule.doctorId,
       availableFromWeekDay: schedule.availableFromWeekDay,
       availableToWeekDay: schedule.availableToWeekDay,
-      availableFromTime: schedule.availableFromTime,
-      availableToTime: schedule.availableToTime,
+      availableFromTime: formatTime(schedule.availableFromTime),
+      availableToTime: formatTime(schedule.availableToTime),
       createdAt: schedule.createdAt,
       updatedAt: schedule.updatedAt,
     });
