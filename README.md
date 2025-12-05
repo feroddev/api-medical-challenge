@@ -4,26 +4,7 @@ API para agendamento de consultas médicas desenvolvida com TypeScript, Fastify,
 
 ## ⚡ Início Rápido
 
-### Com Docker (Recomendado)
-
-```bash
-# 1. Clone o repositório
-git clone <repository-url>
-cd api-medical-apoiment
-
-# 2. O arquivo .env já está configurado, mas você pode verificar/editá-lo se necessário
-cat .env
-
-# 3. Inicie os containers
-npm run docker:dev:build
-npm run docker:dev:up
-
-# 4. Acesse a documentação
-# Swagger UI: http://localhost:3000/docs
-# Scalar API Reference: http://localhost:3000/api-reference
-```
-
-### Desenvolvimento Local
+### Desenvolvimento Local (Recomendado)
 
 ```bash
 # 1. Clone o repositório
@@ -58,13 +39,13 @@ npm run dev
 
 ## 📋 Pré-requisitos
 
-### Opção 1: Desenvolvimento Local
+### Desenvolvimento Local
 
 - Node.js >= 18.x
 - PostgreSQL >= 14.x
 - npm ou yarn
 
-### Opção 2: Docker (Recomendado)
+### Docker (Produção)
 
 - Docker >= 20.x
 - Docker Compose >= 2.x
@@ -102,89 +83,9 @@ O projeto utiliza um arquivo `.env` para configuração. Um arquivo `.env` de ex
 
 ## 🔧 Instalação e Configuração
 
-### Opção 1: Usando Docker (Recomendado)
+### Desenvolvimento Local
 
-Esta é a forma mais simples de executar a aplicação, pois não requer instalação manual do PostgreSQL.
-
-#### Passo 1: Clone o repositório
-
-```bash
-git clone <repository-url>
-cd api-medical-apoiment
-```
-
-#### Passo 2: Configure as variáveis de ambiente
-
-O arquivo `.env` já está criado com valores padrão. Se necessário, você pode editá-lo:
-
-```bash
-# O arquivo .env já existe, mas você pode verificar/editá-lo
-cat .env
-```
-
-**Variáveis de ambiente disponíveis:**
-
-- `POSTGRES_USER`: Usuário do PostgreSQL (padrão: `medical_user`)
-- `POSTGRES_PASSWORD`: Senha do PostgreSQL (padrão: `medical_password`)
-- `POSTGRES_DB`: Nome do banco de dados (padrão: `medical_appointment`)
-- `POSTGRES_PORT`: Porta do PostgreSQL (padrão: `5432`)
-- `APP_PORT`: Porta da aplicação (padrão: `3000`)
-- `PORT`: Porta do servidor (padrão: `3000`)
-- `HOST`: Host do servidor (padrão: `0.0.0.0`)
-- `NODE_ENV`: Ambiente de execução (padrão: `development`)
-- `DATABASE_URL`: URL de conexão com o PostgreSQL (configurada automaticamente no Docker)
-- `MAILTRAP_API_TOKEN`: Token da API do Mailtrap (opcional)
-- `MAILTRAP_INBOX_ID`: ID do inbox do Mailtrap (opcional)
-
-#### Passo 3: Inicie os containers
-
-**Modo Desenvolvimento (com hot-reload):**
-
-```bash
-# Construir e iniciar os containers
-npm run docker:dev:build
-npm run docker:dev:up
-
-# Visualizar logs
-npm run docker:dev:logs
-```
-
-**Modo Produção:**
-
-```bash
-# Construir as imagens
-npm run docker:build
-
-# Iniciar os containers
-npm run docker:up
-
-# Visualizar logs
-npm run docker:logs
-```
-
-#### Passo 4: Verificar se está funcionando
-
-Após iniciar os containers, aguarde alguns segundos para o banco de dados estar pronto e as migrações serem executadas. Em seguida, acesse:
-
-- **Health Check**: http://localhost:3000/health
-- **Swagger UI**: http://localhost:3000/docs
-- **Scalar API Reference**: http://localhost:3000/api-reference
-
-**Comandos úteis:**
-
-```bash
-# Parar os containers
-npm run docker:down          # Modo produção
-npm run docker:dev:down      # Modo desenvolvimento
-
-# Ver logs em tempo real
-npm run docker:logs          # Modo produção
-npm run docker:dev:logs      # Modo desenvolvimento
-```
-
-### Opção 2: Desenvolvimento Local
-
-Use esta opção se preferir executar a aplicação diretamente no seu ambiente local.
+Esta é a forma recomendada para desenvolvimento, permitindo hot-reload e melhor experiência de desenvolvimento.
 
 #### Passo 1: Clone o repositório
 
@@ -270,6 +171,71 @@ Após iniciar o servidor, acesse:
 - **Swagger UI**: http://localhost:3000/docs
 - **Scalar API Reference**: http://localhost:3000/api-reference
 
+### Docker (Produção)
+
+Esta opção é recomendada apenas para ambientes de produção ou quando você não possui PostgreSQL instalado localmente.
+
+#### Passo 1: Clone o repositório
+
+```bash
+git clone <repository-url>
+cd api-medical-apoiment
+```
+
+#### Passo 2: Configure as variáveis de ambiente
+
+O arquivo `.env` já está criado com valores padrão. Se necessário, você pode editá-lo:
+
+```bash
+# O arquivo .env já existe, mas você pode verificar/editá-lo
+cat .env
+```
+
+**Variáveis de ambiente disponíveis:**
+
+- `POSTGRES_USER`: Usuário do PostgreSQL (padrão: `medical_user`)
+- `POSTGRES_PASSWORD`: Senha do PostgreSQL (padrão: `medical_password`)
+- `POSTGRES_DB`: Nome do banco de dados (padrão: `medical_appointment`)
+- `POSTGRES_PORT`: Porta do PostgreSQL (padrão: `5432`)
+- `APP_PORT`: Porta da aplicação (padrão: `3000`)
+- `PORT`: Porta do servidor (padrão: `3000`)
+- `HOST`: Host do servidor (padrão: `0.0.0.0`)
+- `NODE_ENV`: Ambiente de execução (padrão: `production`)
+- `DATABASE_URL`: URL de conexão com o PostgreSQL (configurada automaticamente no Docker)
+- `MAILTRAP_API_TOKEN`: Token da API do Mailtrap (opcional)
+- `MAILTRAP_INBOX_ID`: ID do inbox do Mailtrap (opcional)
+
+#### Passo 3: Inicie os containers
+
+```bash
+# Construir as imagens
+npm run docker:build
+
+# Iniciar os containers
+npm run docker:up
+
+# Visualizar logs
+npm run docker:logs
+```
+
+#### Passo 4: Verificar se está funcionando
+
+Após iniciar os containers, aguarde alguns segundos para o banco de dados estar pronto e as migrações serem executadas. Em seguida, acesse:
+
+- **Health Check**: http://localhost:3000/health
+- **Swagger UI**: http://localhost:3000/docs
+- **Scalar API Reference**: http://localhost:3000/api-reference
+
+**Comandos úteis:**
+
+```bash
+# Parar os containers
+npm run docker:down
+
+# Ver logs em tempo real
+npm run docker:logs
+```
+
 ## 🏃 Executando a Aplicação
 
 ### Desenvolvimento Local
@@ -278,7 +244,7 @@ Após iniciar o servidor, acesse:
 npm run dev
 ```
 
-O servidor iniciará na porta 3000 (ou na porta configurada em `PORT` no arquivo `.env`).
+O servidor iniciará na porta 3000 (ou na porta configurada em `PORT` no arquivo `.env`) com hot-reload habilitado.
 
 ### Produção Local
 
@@ -287,14 +253,7 @@ npm run build
 npm start
 ```
 
-### Docker - Desenvolvimento
-
-```bash
-npm run docker:dev:build
-npm run docker:dev:up
-```
-
-### Docker - Produção
+### Docker (Produção)
 
 ```bash
 npm run docker:build
@@ -361,20 +320,13 @@ src/
 - `npm run test:ui` - Executa os testes com interface gráfica
 - `npm run test:run` - Executa os testes uma vez (sem watch mode)
 
-### Docker - Produção
+### Docker (Produção)
 
 - `npm run docker:build` - Constrói as imagens Docker para produção
 - `npm run docker:up` - Inicia os containers em modo produção
 - `npm run docker:down` - Para e remove os containers
 - `npm run docker:logs` - Visualiza os logs dos containers em tempo real
 - `npm run docker:test` - Testa se os containers estão funcionando corretamente
-
-### Docker - Desenvolvimento
-
-- `npm run docker:dev:build` - Constrói as imagens Docker para desenvolvimento
-- `npm run docker:dev:up` - Inicia os containers em modo desenvolvimento (hot-reload)
-- `npm run docker:dev:down` - Para os containers de desenvolvimento
-- `npm run docker:dev:logs` - Visualiza os logs dos containers de desenvolvimento
 
 ## 🔍 Troubleshooting
 
@@ -397,10 +349,9 @@ src/
 - Verifique se o banco de dados existe e está acessível
 - No Docker, certifique-se de que o container do PostgreSQL está saudável
 
-**Hot-reload não funciona no Docker:**
+## 🚀 Melhorias Futuras
 
-- Use `npm run docker:dev:up` ao invés de `npm run docker:up`
-- Verifique se os volumes estão montados corretamente no `docker-compose.dev.yml`
+Conforme a aplicação crescer e escalar, algumas melhorias importantes estão planejadas para aumentar a robustez, segurança e manutenibilidade do sistema. Entre elas, destacam-se a implementação de um container de injeção de dependências (como TSyringe ou Awilix) para facilitar o gerenciamento de dependências e testes, logging estruturado com bibliotecas como Pino para melhor rastreabilidade de eventos e erros, expansão da cobertura de testes com testes de integração abrangentes, rate limiting para proteção contra abuso da API, autenticação e autorização baseadas em JWT com controle de acesso por roles, implementação de cache com Redis para otimizar consultas frequentes ao banco de dados, e processamento assíncrono de emails através de filas (Bull/BullMQ) para melhorar a performance e confiabilidade do sistema. Essas melhorias serão implementadas gradualmente conforme a necessidade do negócio e o crescimento da aplicação.
 
 ## 📝 Padrão de Commits
 
