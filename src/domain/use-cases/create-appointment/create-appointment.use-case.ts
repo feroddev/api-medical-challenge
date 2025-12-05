@@ -24,8 +24,8 @@ export class CreateAppointmentUseCase {
   ) {}
 
   async execute(data: CreateAppointmentUseCaseInput): Promise<Appointment> {
-    const appointmentDate = new Date(data.date);
-    const weekDay = appointmentDate.getDay();
+    const appointmentDate = new Date(data.date + 'T00:00:00Z');
+    const weekDay = appointmentDate.getUTCDay();
 
     // Validar se paciente existe
     const patient = await this.patientRepository.findById(data.patientId);

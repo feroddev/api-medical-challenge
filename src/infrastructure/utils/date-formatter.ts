@@ -14,9 +14,9 @@ export function formatDate(date: Date): string {
     'Dez',
   ];
 
-  const day = date.getDate();
-  const month = months[date.getMonth()];
-  const year = date.getFullYear();
+  const day = date.getUTCDate();
+  const month = months[date.getUTCMonth()];
+  const year = date.getUTCFullYear();
 
   return `${day} de ${month}, ${year}`;
 }

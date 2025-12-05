@@ -17,27 +17,22 @@ export class CancelAppointmentUseCase {
       throw new ValidationError('Appointment is already cancelled');
     }
 
-    // Calcular data e hora da consulta combinando date e time
     const appointmentDateTime = new Date(appointment.date);
     const [hours, minutes, seconds] = appointment.time.split(':').map(Number);
     
-    // Criar uma nova data com a data do agendamento e o horário específico
     const appointmentFullDateTime = new Date(
-      appointmentDateTime.getFullYear(),
-      appointmentDateTime.getMonth(),
-      appointmentDateTime.getDate(),
-      hours,
-      minutes,
-      seconds || 0
+      Date.UTC(
+        appointmentDateTime.getUTCFullYear(),
+        appointmentDateTime.getUTCMonth(),
+        appointmentDateTime.getUTCDate(),
+        hours,
+        minutes,
+        seconds || 0
+      )
     );
 
-    // Calcular data e hora atual
     const now = new Date();
-
-    // Calcular diferença em milissegundos
     const differenceInMs = appointmentFullDateTime.getTime() - now.getTime();
-
-    // Converter para horas (2 horas = 2 * 60 * 60 * 1000 ms)
     const twoHoursInMs = 2 * 60 * 60 * 1000;
 
     if (differenceInMs < twoHoursInMs) {
@@ -46,7 +41,6 @@ export class CancelAppointmentUseCase {
       );
     }
 
-    // Atualizar status para CANCELADO
     const cancelledAppointment = await this.appointmentRepository.updateStatus(
       appointmentId,
       AppointmentStatus.CANCELADO
